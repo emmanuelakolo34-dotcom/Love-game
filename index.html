@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOVE CHALLENGE by akolo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#ffe1ec,#fff8fb);font-family:system-ui;color:#422637;min-height:100vh}
+main{max-width:560px;margin:28px auto;padding:0 15px}.hero{text-align:center;padding:18px}.heart{font-size:42px}.hero h1{font: bold clamp(30px,8vw,44px) Georgia;color:#d93670;margin:5px}.hero p{color:#906e7e}
+.card{background:#ffffffed;border:1px solid #f4c5d7;border-radius:24px;padding:22px;margin:14px 0;box-shadow:0 12px 35px #a83a6815}
+h2{font:25px Georgia;margin:0 0 12px}label{font-size:14px;font-weight:700}input,select{width:100%;padding:13px;border:1px solid #ecc3d3;border-radius:13px;margin:7px 0 14px;font:inherit;background:white}
+button{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#ff4f87,#dc3672);color:white;font-weight:750;font-size:15px;margin:5px 0;cursor:pointer}
+button.alt{background:#fff0f5;color:#bd2f67;border:1px solid #f3c6d7}.pill{display:inline-block;background:#fff0f5;color:#bd2f67;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:800}
+.question{font: bold 25px/1.3 Georgia;margin:18px 0}.answers{display:grid;gap:9px}.answers button{background:#fff;color:#422637;border:1px solid #f0c6d5;text-align:left}.answers button.chosen{background:#ffe1ed;border:2px solid #f04d85}
+.note{background:#fff0f5;border-radius:14px;padding:13px;color:#9b315e;font-size:14px}.hidden{display:none!important}.muted{font-size:13px;color:#967b89}.center{text-align:center}.big{font-size:38px}.actions{display:flex;gap:8px}.actions button{flex:1}
+</style></head><body><main>
+<header class="hero"><div class="heart">💗</div><h1>LOVE CHALLENGE</h1><p>by akolo · A little competition, a lot of love.</p></header>
+<section class="card" id="setup"><span class="pill">AI-POWERED COUPLES GAME</span><h2>How well do you know each other?</h2>
+<p class="muted">Generate playful questions with AI. For private two-phone play, deploy this app with a shared realtime room service.</p>
+<label>Question vibe</label><select id="vibe"><option>Funny</option><option>Romantic</option><option>Playful</option><option>Deep but comfortable</option></select>
+<label>Difficulty</label><select id="level"><option>Easy</option><option>Medium</option><option>Challenge</option></select>
+<label>Optional relationship detail (don't include private information)</label><input id="context" maxlength="180" placeholder="e.g. We love football and teasing each other">
+<button onclick="makeQuestion()">Generate an AI question ✨</button><p class="muted" id="status"></p>
+</section>
+<section class="card hidden" id="play"><div class="actions"><span class="pill" id="vibeLabel">FUNNY 😂</span><span class="pill" id="number">QUESTION</span></div>
+<div class="question" id="qText"></div><div class="answers" id="opts"></div><p class="muted">Choose your answer. This demo keeps the answer on this device.</p>
+<button class="alt" onclick="makeQuestion()">Another AI question ↻</button></section>
+<section class="card center"><div class="big">💌</div><b>Coming next: private partner rooms, synced answers and simultaneous reveal.</b><p class="muted">This starter includes the secure AI question API. Multiplayer needs a realtime database and hosting setup.</p></section>
+</main><script>
+let count=0;
+async function makeQuestion(){
+ const status=document.getElementById('status'); status.textContent='Creating a question…';
+ const payload={category:document.getElementById('vibe').value,difficulty:document.getElementById('level').value,context:document.getElementById('context').value};
+ try{
+  const r=await fetch('/api/generate-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data=await r.json(); if(!r.ok) throw new Error(data.error||'Could not generate question');
+  count++;document.getElementById('vibeLabel').textContent=data.category.toUpperCase();document.getElementById('number').textContent='QUESTION '+count;document.getElementById('qText').textContent=data.question;
+  const opts=document.getElementById('opts');opts.replaceChildren();
+  data.options.forEach(option=>{const b=document.createElement('button');b.textContent=option;b.onclick=()=>{[...opts.children].forEach(x=>x.classList.remove('chosen'));b.classList.add('chosen')};opts.appendChild(b)});
+  document.getElementById('play').classList.remove('hidden');status.textContent='Your AI question is ready! ❤️';
+ }catch(e){status.textContent=e.message+'. Check that the server is running and OPENAI_API_KEY is configured.'}
+}
+</script></body></html>
